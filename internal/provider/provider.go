@@ -1,109 +1,154 @@
-// Copyright IBM Corp. 2021, 2025
-// SPDX-License-Identifier: MPL-2.0
-
 package provider
 
 import (
-	"context"
-	"net/http"
+  "context"
+  "os"
+  
+  "github.com/hashicorp/terraform-plugin-framework/datasource"
+  "github.com/hashicorp/terraform-plugin-framework/path"
+  "github.com/hashicorp/terraform-plugin-framework/provider"
+  "github.com/hashicorp/terraform-plugin-framework/provider/schema"
+  "github.com/hashicorp/terraform-plugin-framework/resource"
+  "github.com/hashicorp/terraform-plugin-framework/types"
+  "github.com/hashicorp/terraform-plugin-log/tflog"
 
-	"github.com/hashicorp/terraform-plugin-framework/action"
-	"github.com/hashicorp/terraform-plugin-framework/datasource"
-	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
-	"github.com/hashicorp/terraform-plugin-framework/function"
-	"github.com/hashicorp/terraform-plugin-framework/provider"
-	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/types"
+  "terraform-provider-devops/internal/client"
 )
 
-// Ensure ScaffoldingProvider satisfies various provider interfaces.
-var _ provider.Provider = &ScaffoldingProvider{}
-var _ provider.ProviderWithFunctions = &ScaffoldingProvider{}
-var _ provider.ProviderWithEphemeralResources = &ScaffoldingProvider{}
-var _ provider.ProviderWithActions = &ScaffoldingProvider{}
+// Ensure the implementation satisfies the expected interfaces.
+var (
+    _ provider.Provider = &devopsProvider{}
+)
 
-// ScaffoldingProvider defines the provider implementation.
-type ScaffoldingProvider struct {
-	// version is set to the provider version on release, "dev" when the
-	// provider is built and ran locally, and "test" when running acceptance
-	// testing.
-	version string
-}
-
-// ScaffoldingProviderModel describes the provider data model.
-type ScaffoldingProviderModel struct {
-	Endpoint types.String `tfsdk:"endpoint"`
-}
-
-func (p *ScaffoldingProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
-	resp.TypeName = "scaffolding"
-	resp.Version = p.version
-}
-
-func (p *ScaffoldingProvider) Schema(ctx context.Context, req provider.SchemaRequest, resp *provider.SchemaResponse) {
-	resp.Schema = schema.Schema{
-		Attributes: map[string]schema.Attribute{
-			"endpoint": schema.StringAttribute{
-				MarkdownDescription: "Example provider attribute",
-				Optional:            true,
-			},
-		},
-	}
-}
-
-func (p *ScaffoldingProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
-	var data ScaffoldingProviderModel
-
-	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	// Configuration values are now available.
-	// if data.Endpoint.IsNull() { /* ... */ }
-
-	// Example client configuration for data sources and resources
-	client := http.DefaultClient
-	resp.DataSourceData = client
-	resp.ResourceData = client
-}
-
-func (p *ScaffoldingProvider) Resources(ctx context.Context) []func() resource.Resource {
-	return []func() resource.Resource{
-		NewExampleResource,
-	}
-}
-
-func (p *ScaffoldingProvider) EphemeralResources(ctx context.Context) []func() ephemeral.EphemeralResource {
-	return []func() ephemeral.EphemeralResource{
-		NewExampleEphemeralResource,
-	}
-}
-
-func (p *ScaffoldingProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{
-		NewExampleDataSource,
-	}
-}
-
-func (p *ScaffoldingProvider) Functions(ctx context.Context) []func() function.Function {
-	return []func() function.Function{
-		NewExampleFunction,
-	}
-}
-
-func (p *ScaffoldingProvider) Actions(ctx context.Context) []func() action.Action {
-	return []func() action.Action{
-		NewExampleAction,
-	}
-}
-
+// New is a helper function to simplify provider server and testing implementation.
 func New(version string) func() provider.Provider {
-	return func() provider.Provider {
-		return &ScaffoldingProvider{
-			version: version,
-		}
-	}
+    return func() provider.Provider {
+        return &devopsProvider{
+            version: version,
+        }
+    }
 }
+
+// devopsProvider is the provider implementation.
+type devopsProvider struct {
+    // version is set to the provider version on release, "dev" when the
+    // provider is built and ran locally, and "test" when running acceptance
+    // testing.
+    version string
+}
+
+// devopsProviderModel maps provider schema data to a Go type.
+type devopsProviderModel struct {
+    Host     types.String `tfsdk:"host"`
+}
+
+// Metadata returns the provider type name.
+func (p *devopsProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
+    resp.TypeName = "devops"
+    resp.Version = p.version
+}
+
+// Schema defines the provider-level schema for configuration data.
+func (p *devopsProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
+    resp.Schema = schema.Schema{
+        Attributes: map[string]schema.Attribute{
+            "host": schema.StringAttribute{
+                Optional: true,
+            },
+        },
+    }
+}
+
+func (p *devopsProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
+    tflog.Info(ctx, "Configuring DevOps client")
+
+    // Retrieve provider data from configuration
+    var config devopsProviderModel
+    diags := req.Config.Get(ctx, &config)
+    resp.Diagnostics.Append(diags...)
+    if resp.Diagnostics.HasError() {
+        return
+    }
+
+    // If practitioner provided a configuration value for any of the
+    // attributes, it must be a known value.
+
+    if config.Host.IsUnknown() {
+        resp.Diagnostics.AddAttributeError(
+            path.Root("host"),
+            "Unknown HashiCups API Host",
+            "The provider cannot create the HashiCups API client as there is an unknown configuration value for the HashiCups API host. "+
+                "Either target apply the source of the value first, set the value statically in the configuration, or use the HASHICUPS_HOST environment variable.",
+        )
+    }
+
+    if resp.Diagnostics.HasError() {
+        return
+    }
+
+    // Default values to environment variables, but override
+    // with Terraform configuration value if set.
+
+    host := os.Getenv("DEVOPS_HOST")
+
+    if !config.Host.IsNull() {
+        host = config.Host.ValueString()
+    }
+
+    // If any of the expected configurations are missing, return
+    // errors with provider-specific guidance.
+
+    if host == "" {
+        resp.Diagnostics.AddAttributeError(
+            path.Root("host"),
+            "Missing HashiCups API Host",
+            "The provider cannot create the HashiCups API client as there is a missing or empty value for the HashiCups API host. "+
+                "Set the host value in the configuration or use the HASHICUPS_HOST environment variable. "+
+                "If either is already set, ensure the value is not empty.",
+        )
+    }
+
+    if resp.Diagnostics.HasError() {
+        return
+    }
+
+    ctx = tflog.SetField(ctx, "devops_host", host)
+    tflog.Debug(ctx, "Creating DevOps client")
+
+    // Create a new HashiCups client using the configuration values
+    client, err := client.NewClient(&host)
+    if err != nil {
+        resp.Diagnostics.AddError(
+            "Unable to Create HashiCups API Client",
+            "An unexpected error occurred when creating the HashiCups API client. "+
+                "If the error is not clear, please contact the provider developers.\n\n"+
+                "HashiCups Client Error: "+err.Error(),
+        )
+        return
+    }
+
+    // Make the HashiCups client available during DataSource and Resource
+    // type Configure methods.
+    resp.DataSourceData = client
+    resp.ResourceData = client
+
+    tflog.Info(ctx, "Configured DevOps client", map[string]any{"success": true})
+}
+
+// DataSources defines the data sources implemented in the provider.
+func (p *devopsProvider) DataSources(_ context.Context) []func() datasource.DataSource {
+    return []func() datasource.DataSource {
+        NewEngineersDataSource,
+        NewDevDataSource,
+    }
+}
+
+// Resources defines the resources implemented in the provider.
+func (p *devopsProvider) Resources(_ context.Context) []func() resource.Resource {
+    return []func() resource.Resource{
+        NewEngineerResource,
+        NewDevResource,
+    }
+
+}
+

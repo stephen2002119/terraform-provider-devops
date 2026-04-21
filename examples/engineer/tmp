@@ -1,0 +1,44 @@
+2026-04-17T16:01:59.351-0700 [INFO]  backend/local: apply calling Apply
+2026-04-17T16:01:59.351-0700 [DEBUG] Building and walking apply graph for NormalMode plan
+2026-04-17T16:01:59.352-0700 [DEBUG] ProviderTransformer: "devops_engineer.test" (*terraform.NodeApplyableResourceInstance) needs provider["dev.local/stephen/devops"]
+2026-04-17T16:01:59.352-0700 [DEBUG] ProviderTransformer: "devops_engineer.test (expand)" (*terraform.nodeExpandApplyableResource) needs provider["dev.local/stephen/devops"]
+2026-04-17T16:01:59.352-0700 [DEBUG] ReferenceTransformer: "devops_engineer.test (expand)" references: []
+2026-04-17T16:01:59.353-0700 [DEBUG] ReferenceTransformer: "output.test_engineer (expand)" references: [devops_engineer.test (expand) devops_engineer.test devops_engineer.test]
+2026-04-17T16:01:59.353-0700 [DEBUG] ReferenceTransformer: "devops_engineer.test" references: []
+2026-04-17T16:01:59.353-0700 [DEBUG] ReferenceTransformer: "provider[\"dev.local/stephen/devops\"]" references: []
+2026-04-17T16:01:59.353-0700 [DEBUG] Starting graph walk: walkApply
+2026-04-17T16:01:59.354-0700 [DEBUG] created provider logger: level=debug
+2026-04-17T16:01:59.354-0700 [INFO]  provider: configuring client automatic mTLS
+2026-04-17T16:01:59.361-0700 [DEBUG] provider: starting plugin: path=/Users/stephendumore/go/bin/terraform-provider-devops args=["/Users/stephendumore/go/bin/terraform-provider-devops"]
+2026-04-17T16:01:59.367-0700 [DEBUG] provider: plugin started: path=/Users/stephendumore/go/bin/terraform-provider-devops pid=88488
+2026-04-17T16:01:59.367-0700 [DEBUG] provider: waiting for RPC address: plugin=/Users/stephendumore/go/bin/terraform-provider-devops
+2026-04-17T16:01:59.388-0700 [INFO]  provider.terraform-provider-devops: configuring server automatic mTLS: timestamp=2026-04-17T16:01:59.388-0700
+2026-04-17T16:01:59.397-0700 [DEBUG] provider: using plugin: version=6
+2026-04-17T16:01:59.397-0700 [DEBUG] provider.terraform-provider-devops: plugin address: address=/var/folders/w0/4mg_yxb56mn44l5_xd07v8q40000gn/T/plugin858350311 network=unix timestamp=2026-04-17T16:01:59.397-0700
+2026-04-17T16:01:59.405-0700 [INFO]  provider.terraform-provider-devops: Configuring DevOps client: @module=devops tf_provider_addr=dev.local/stephen/devops tf_req_id=ad880bfb-ebc9-8dd5-a848-a1fbdc1a0201 tf_rpc=ConfigureProvider @caller=/Users/stephendumore/terraform-providers/terraform-provider-devops/internal/provider/provider.go:63 timestamp=2026-04-17T16:01:59.405-0700
+2026-04-17T16:01:59.405-0700 [DEBUG] provider.terraform-provider-devops: Creating DevOps client: @module=devops devops_host=http://localhost:8080 tf_provider_addr=dev.local/stephen/devops tf_req_id=ad880bfb-ebc9-8dd5-a848-a1fbdc1a0201 tf_rpc=ConfigureProvider @caller=/Users/stephendumore/terraform-providers/terraform-provider-devops/internal/provider/provider.go:116 timestamp=2026-04-17T16:01:59.405-0700
+2026-04-17T16:01:59.405-0700 [INFO]  provider.terraform-provider-devops: Configured DevOps client: @caller=/Users/stephendumore/terraform-providers/terraform-provider-devops/internal/provider/provider.go:135 @module=devops tf_provider_addr=dev.local/stephen/devops tf_req_id=ad880bfb-ebc9-8dd5-a848-a1fbdc1a0201 devops_host=http://localhost:8080 success=true tf_rpc=ConfigureProvider timestamp=2026-04-17T16:01:59.405-0700
+2026-04-17T16:01:59.406-0700 [DEBUG] provider.terraform-provider-devops: Detected value change between proposed new state and prior state: tf_provider_addr=dev.local/stephen/devops tf_rpc=PlanResourceChange @caller=/Users/stephendumore/go/pkg/mod/github.com/hashicorp/terraform-plugin-framework@v1.19.0/internal/fwserver/server_planresourcechange.go:241 @module=sdk.framework tf_attribute_path=email tf_req_id=5b327836-7b44-b708-20cc-a905ecbab5d0 tf_resource_type=devops_engineer timestamp=2026-04-17T16:01:59.406-0700
+2026-04-17T16:01:59.406-0700 [DEBUG] provider.terraform-provider-devops: Marking Computed attributes with null configuration values as unknown (known after apply) in the plan to prevent potential Terraform errors: tf_provider_addr=dev.local/stephen/devops @caller=/Users/stephendumore/go/pkg/mod/github.com/hashicorp/terraform-plugin-framework@v1.19.0/internal/fwserver/server_planresourcechange.go:250 @module=sdk.framework tf_req_id=5b327836-7b44-b708-20cc-a905ecbab5d0 tf_resource_type=devops_engineer tf_rpc=PlanResourceChange timestamp=2026-04-17T16:01:59.406-0700
+2026-04-17T16:01:59.406-0700 [DEBUG] provider.terraform-provider-devops: marking computed attribute that is null in the config as unknown: tf_attribute_path="AttributeName(\"id\")" tf_provider_addr=dev.local/stephen/devops @caller=/Users/stephendumore/go/pkg/mod/github.com/hashicorp/terraform-plugin-framework@v1.19.0/internal/fwserver/server_planresourcechange.go:538 tf_req_id=5b327836-7b44-b708-20cc-a905ecbab5d0 tf_resource_type=devops_engineer tf_rpc=PlanResourceChange @module=sdk.framework timestamp=2026-04-17T16:01:59.406-0700
+2026-04-17T16:01:59.407-0700 [DEBUG] provider.terraform-provider-devops: marking computed attribute that is null in the config as unknown: tf_req_id=5b327836-7b44-b708-20cc-a905ecbab5d0 @caller=/Users/stephendumore/go/pkg/mod/github.com/hashicorp/terraform-plugin-framework@v1.19.0/internal/fwserver/server_planresourcechange.go:538 @module=sdk.framework tf_attribute_path="AttributeName(\"last_updated\")" tf_provider_addr=dev.local/stephen/devops tf_resource_type=devops_engineer tf_rpc=PlanResourceChange timestamp=2026-04-17T16:01:59.406-0700
+devops_engineer.test: Modifying... [id=Y6SQU]
+2026-04-17T16:01:59.407-0700 [INFO]  Starting apply for devops_engineer.test
+2026-04-17T16:01:59.407-0700 [DEBUG] devops_engineer.test: applying the planned Update change
+2026-04-17T16:01:59.407-0700 [DEBUG] provider.terraform-provider-devops: 2026/04/17 16:01:59 [DEBUG] UpdateEngineer URL: http://localhost:8080/engineers/
+2026-04-17T16:01:59.409-0700 [ERROR] provider.terraform-provider-devops: Response contains error diagnostic: diagnostic_detail="Could not update engineer, unexpected error: unexpected status 404: 404 page not found" diagnostic_summary="Error Updating DevOps Engineer" tf_proto_version=6.11 tf_provider_addr=dev.local/stephen/devops tf_req_id=5b0758f9-f57f-de08-c410-844eadd0c783 @module=sdk.proto diagnostic_severity=ERROR tf_resource_type=devops_engineer tf_rpc=ApplyResourceChange @caller=/Users/stephendumore/go/pkg/mod/github.com/hashicorp/terraform-plugin-go@v0.31.0/tfprotov6/internal/diag/diagnostics.go:58 timestamp=2026-04-17T16:01:59.409-0700
+2026-04-17T16:01:59.416-0700 [DEBUG] State storage *statemgr.Filesystem declined to persist a state snapshot
+2026-04-17T16:01:59.416-0700 [ERROR] vertex "devops_engineer.test" error: Error Updating DevOps Engineer
+╷
+│ Error: Error Updating DevOps Engineer
+│ 
+│   with devops_engineer.test,
+│   on main.tf line 13, in resource "devops_engineer" "test":
+│   13: resource "devops_engineer" "test" {
+│ 
+│ Could not update engineer, unexpected error: unexpected status 404: 404
+│ page not found
+╵
+2026-04-17T16:01:59.421-0700 [DEBUG] provider.stdio: received EOF, stopping recv loop: err="rpc error: code = Unavailable desc = error reading from server: EOF"
+2026-04-17T16:01:59.423-0700 [INFO]  provider: plugin process exited: plugin=/Users/stephendumore/go/bin/terraform-provider-devops id=88488
+2026-04-17T16:01:59.423-0700 [DEBUG] provider: plugin exited
